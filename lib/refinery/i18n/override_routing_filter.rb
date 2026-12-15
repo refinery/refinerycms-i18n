@@ -32,7 +32,10 @@ if Rails::VERSION::MAJOR == 8 && Rails::VERSION::MINOR >= 1
       ##### OVERRIDE STARTS #####
       super(req) do |route, parameters|
         parameters.merge!(filter_parameters)
-        req.path_info = original_path
+        # Rails has already pointed a mounted app's path_info at what follows
+        # its mount point, so only restore the original path for routes that
+        # match the whole path.
+        req.path_info = original_path if route.path.anchored
         yield route, parameters
       end.tap { req.path_info = original_path }
       ##### OVERRIDE ENDS #####
